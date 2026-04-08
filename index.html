@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محمل الفيديوهات الذكي | عصام قدري</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .downloader-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 550px;
+            text-align: center;
+        }
+        .btn-primary {
+            background-color: #0d6efd;
+            border: none;
+            padding: 10px 25px;
+        }
+        #videoThumb {
+            width: 100%;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .loader {
+            display: none;
+            margin: 20px auto;
+        }
+        #result {
+            display: none;
+            margin-top: 25px;
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="downloader-card">
+        <h2 class="fw-bold mb-3">تحميل الفيديوهات</h2>
+        <p class="text-muted mb-4">الصق رابط الفيديو من يوتيوب، فيسبوك، أو تيك توك</p>
+
+        <div class="input-group mb-3">
+            <input id="videoUrl" type="text" class="form-control" placeholder="https://www.youtube.com/watch?v=..." aria-label="Video URL">
+            <button id="extractBtn" onclick="getVideo()" class="btn btn-primary">استخراج</button>
+        </div>
+
+        <div id="loader" class="loader spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+
+        <div id="result">
+            <h6 id="videoTitle" class="fw-bold mb-3"></h6>
+            <img id="videoThumb" src="" alt="Thumbnail">
+            <div class="d-grid gap-2 mt-3">
+                <a id="downloadBtn" href="" class="btn btn-success btn-lg" target="_blank" download>تحميل الفيديو الآن</a>
+            </div>
+            <p class="text-danger small mt-2">* إذا لم يبدأ التحميل تلقائياً، اضغط يمين الماوس واختر "حفظ الرابط كـ"</p>
+        </div>
+    </div>
+
+    <script>
+        async function getVideo() {
+            const urlInput = document.getElementById('videoUrl').value;
+            const apiBase = "https://essamk0-video-api.hf.space"; 
+            const resultDiv = document.getElementById('result');
+            const loader = document.getElementById('loader');
+            const btn = document.getElementById('extractBtn');
+
+            if (!urlInput) {
+                alert("من فضلك ضع رابط الفيديو أولاً");
+                return;
+            }
+
+            // إظهار التحميل وإخفاء النتائج السابقة
+            loader.style.display = "block";
+            resultDiv.style.display = "none";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(`${apiBase}/download?url=${encodeURIComponent(urlInput)}`);
+                
+                if (!response.ok) throw new Error("فشل الاتصال بالمحرك");
+
+                const data = await response.json();
+
+                // تعبئة البيانات
+                document.getElementById('videoTitle').innerText = data.title;
+                const thumb = document.getElementById('videoThumb');
+                thumb.src = data.thumbnail;
+                thumb.style.display = "block";
+                
+                const downloadBtn = document.getElementById('downloadBtn');
+                downloadBtn.href = data.download_url;
+
+                // إظهار قسم النتائج
+                loader.style.display = "none";
+                resultDiv.style.display = "block";
+            } catch (error) {
+                console.error(error);
+                alert("حدث خطأ: تأكد من أن الرابط صحيح أو حاول مرة أخرى لاحقاً");
+                loader.style.display = "none";
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+
+</body>
+</html>
